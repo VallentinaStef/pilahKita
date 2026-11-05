@@ -766,23 +766,25 @@ class _DetailLaporanPengelolaPageState
         builder: (context, setDialogState) {
           return AlertDialog(
             title: const Text('Tugaskan Ulang'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final item in petugas)
-                  RadioListTile<Petugas>(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(item.nama),
-                    subtitle: Text(item.wilayah),
-                    value: item,
-                    groupValue: terpilih,
-                    onChanged: (value) {
-                      setDialogState(() {
-                        terpilih = value;
-                      });
-                    },
-                  ),
-              ],
+            content: RadioGroup<Petugas>(
+              groupValue: terpilih,
+              onChanged: (value) {
+                setDialogState(() {
+                  terpilih = value;
+                });
+              },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final item in petugas)
+                    RadioListTile<Petugas>(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(item.nama),
+                      subtitle: Text(item.wilayah),
+                      value: item,
+                    ),
+                ],
+              ),
             ),
             actions: [
               TextButton(onPressed: Get.back, child: const Text('Batal')),

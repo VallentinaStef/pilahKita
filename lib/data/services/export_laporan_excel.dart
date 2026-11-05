@@ -1,6 +1,7 @@
-import 'dart:html' as html;
+import 'dart:typed_data';
 
 import 'package:excel/excel.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../domain/entities/laporan.dart';
 
@@ -69,21 +70,21 @@ class ExportLaporanExcel {
       throw Exception('Gagal membuat file Excel.');
     }
 
-    // Download langsung melalui browser
-    final blob = html.Blob([
-      bytes,
-    ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    final fileName =
+        'Rekap_PilahKita_${DateTime.now().millisecondsSinceEpoch}.xlsx';
 
-    final url = html.Url.createObjectUrlFromBlob(blob);
-
-    final anchor =
-        html.AnchorElement(href: url)
-          ..setAttribute(
-            'download',
-            'Rekap_PilahKita_${DateTime.now().millisecondsSinceEpoch}.xlsx',
-          )
-          ..click();
-
-    html.Url.revokeObjectUrl(url);
+    await Share.shareXFiles(
+      [
+        XFile.fromData(
+          Uint8List.fromList(bytes),
+          name: fileName,
+          mimeType:
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ),
+      ],
+      subject: 'Rekap laporan PilahKita',
+      text: 'Rekap laporan PilahKita - $periode',
+      fileNameOverrides: [fileName],
+    );
   }
 }
