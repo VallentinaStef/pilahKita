@@ -1,9 +1,7 @@
-import 'dart:typed_data';
-
 import 'package:excel/excel.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../domain/entities/laporan.dart';
+import 'save_exported_excel.dart';
 
 class ExportLaporanExcel {
   ExportLaporanExcel._();
@@ -70,21 +68,9 @@ class ExportLaporanExcel {
       throw Exception('Gagal membuat file Excel.');
     }
 
-    final fileName =
-        'Rekap_PilahKita_${DateTime.now().millisecondsSinceEpoch}.xlsx';
-
-    await Share.shareXFiles(
-      [
-        XFile.fromData(
-          Uint8List.fromList(bytes),
-          name: fileName,
-          mimeType:
-              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ),
-      ],
-      subject: 'Rekap laporan PilahKita',
-      text: 'Rekap laporan PilahKita - $periode',
-      fileNameOverrides: [fileName],
+    await saveExcelFile(
+      bytes,
+      'Rekap_PilahKita_${DateTime.now().millisecondsSinceEpoch}.xlsx',
     );
   }
 }
