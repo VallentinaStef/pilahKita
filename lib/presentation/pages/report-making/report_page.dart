@@ -333,7 +333,7 @@ class _ReportPageState extends State<ReportPage> {
   }
 
   Future<void> _openCamera() async {
-    final imagePath = await Get.to<String>(() => const CameraPage());
+    final imagePath = await Get.to<String>(() => CameraPage());
     if (imagePath != null && mounted) {
       setState(() => selectedPhotoPath = imagePath);
     }
