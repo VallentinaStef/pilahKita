@@ -1,8 +1,8 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 
-import '../pages/report-making/gallery_page.dart';
 import '../pages/report-making/photo_preview_page.dart';
 
 class CameraPageController extends GetxController with WidgetsBindingObserver {
@@ -10,6 +10,14 @@ class CameraPageController extends GetxController with WidgetsBindingObserver {
   final errorMessage = RxnString();
   final isFlashOn = false.obs;
   final isTakingPicture = false.obs;
+
+  final _picker = ImagePicker();
+
+  // zoom
+  final zoom = 1.0.obs;
+  final minZoom = 1.0.obs;
+  final maxZoom = 1.0.obs;
+  double _baseZoom = 1.0;
 
   @override
   void onInit() {
@@ -51,13 +59,34 @@ class CameraPageController extends GetxController with WidgetsBindingObserver {
         orElse: () => cameras.first,
       );
 
-      final controller = CameraController(
-        backCamera,
+      // Best quality first, fall back if this phone can't do it.
+      CameraController? controller;
+      for (final preset in const [
+        ResolutionPreset.max,
+        ResolutionPreset.veryHigh,
         ResolutionPreset.high,
-        enableAudio: false,
-      );
-      await controller.initialize();
+      ]) {
+        final c = CameraController(backCamera, preset, enableAudio: false);
+        try {
+          await c.initialize();
+          controller = c;
+          break;
+        } on CameraException catch (e) {
+          await c.dispose();
+          if (e.code == 'CameraAccessDenied') rethrow;
+        }
+      }
+      if (controller == null) {
+        errorMessage.value = 'Gagal membuka kamera';
+        return;
+      }
+
       await controller.setFlashMode(FlashMode.off);
+
+      minZoom.value = await controller.getMinZoomLevel();
+      maxZoom.value = await controller.getMaxZoomLevel();
+      zoom.value = (1.0).clamp(minZoom.value, maxZoom.value).toDouble();
+      await controller.setZoomLevel(zoom.value);
 
       if (isClosed) {
         await controller.dispose();
@@ -73,6 +102,27 @@ class CameraPageController extends GetxController with WidgetsBindingObserver {
     }
   }
 
+  // ---- zoom ----
+  Future<void> setZoom(double value) async {
+    final controller = cameraController.value;
+    if (controller == null || !controller.value.isInitialized) return;
+    final z = value.clamp(minZoom.value, maxZoom.value).toDouble();
+    try {
+      await controller.setZoomLevel(z);
+      zoom.value = z;
+    } on CameraException {
+      return;
+    }
+  }
+
+  void onScaleStart(ScaleStartDetails details) => _baseZoom = zoom.value;
+
+  void onScaleUpdate(ScaleUpdateDetails details) {
+    if (details.pointerCount < 2) return; // pinch only
+    setZoom(_baseZoom * details.scale);
+  }
+
+  // ---- flash ----
   Future<void> toggleFlash() async {
     final controller = cameraController.value;
     if (controller == null || !controller.value.isInitialized) return;
@@ -86,6 +136,7 @@ class CameraPageController extends GetxController with WidgetsBindingObserver {
     }
   }
 
+  // ---- take photo ----
   Future<void> takePicture() async {
     final controller = cameraController.value;
     if (controller == null ||
@@ -114,10 +165,14 @@ class CameraPageController extends GetxController with WidgetsBindingObserver {
     }
   }
 
+  // ---- real phone gallery ----
   Future<void> openGallery() async {
-    final imagePath = await Get.to<String>(() => const GalleryPage());
-    if (imagePath != null && !isClosed) {
-      Get.back(result: imagePath);
+    try {
+      final picked = await _picker.pickImage(source: ImageSource.gallery);
+      if (picked == null || isClosed) return; // user cancelled
+      await openPreview(picked.path); // same preview + detection as camera
+    } catch (e) {
+      Get.snackbar('Gagal', 'Tidak bisa membuka galeri');
     }
   }
 }

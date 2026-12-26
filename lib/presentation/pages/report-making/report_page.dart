@@ -12,6 +12,7 @@ import '../../widgets/waste_size_option.dart';
 import '../../widgets/waste_type_option.dart';
 import 'pick_location_page.dart';
 import 'report_success_page.dart';
+import 'dart:io';
 
 class ReportPage extends StatefulWidget {
   const ReportPage({super.key});
@@ -31,9 +32,7 @@ class _ReportPageState extends State<ReportPage> {
   bool get hasPhoto => selectedPhotoPath != null;
 
   Future<void> openPickLocation() async {
-    final result = await Get.to<ReportLocation>(
-      () => const PickLocationPage(),
-    );
+    final result = await Get.to<ReportLocation>(() => const PickLocationPage());
     if (result != null) {
       setState(() {
         selectedLocation = result;
@@ -44,10 +43,7 @@ class _ReportPageState extends State<ReportPage> {
 
   void validateAndSubmit() {
     final isValid =
-        hasPhoto &&
-        selectedType != null &&
-        selectedSize != null &&
-        hasLocation;
+        hasPhoto && selectedType != null && selectedSize != null && hasLocation;
 
     if (isValid) {
       const ticket = ReportTicket(
@@ -164,9 +160,19 @@ class _ReportPageState extends State<ReportPage> {
                                     child: Stack(
                                       fit: StackFit.expand,
                                       children: [
-                                        Image.asset(
-                                          selectedPhotoPath!,
+                                        Image.file(
+                                          File(selectedPhotoPath!),
                                           fit: BoxFit.cover,
+                                          errorBuilder:
+                                              (
+                                                context,
+                                                error,
+                                                stackTrace,
+                                              ) => const Center(
+                                                child: Icon(
+                                                  Icons.broken_image_outlined,
+                                                ),
+                                              ),
                                         ),
                                         const Align(
                                           alignment: Alignment.bottomLeft,

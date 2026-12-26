@@ -48,9 +48,17 @@ class CameraPage extends StatelessWidget {
               );
             }),
           ),
+
+          // dim layer + pinch to zoom
           Positioned.fill(
-            child: ColoredBox(color: Colors.black.withValues(alpha: 0.08)),
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onScaleStart: controller.onScaleStart,
+              onScaleUpdate: controller.onScaleUpdate,
+              child: ColoredBox(color: Colors.black.withValues(alpha: 0.08)),
+            ),
           ),
+
           Column(
             children: [
               // area kamera
@@ -106,6 +114,61 @@ class CameraPage extends StatelessWidget {
                           ),
                         ),
                       ),
+
+                      // slider zoom
+                      Positioned(
+                        left: 24,
+                        right: 24,
+                        bottom: 12,
+                        child: Obx(() {
+                          final min = controller.minZoom.value;
+                          final max = controller.maxZoom.value;
+                          if (max <= min) return const SizedBox.shrink();
+                          return Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.35),
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.zoom_out,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                                Expanded(
+                                  child: Slider(
+                                    value:
+                                        controller.zoom.value
+                                            .clamp(min, max)
+                                            .toDouble(),
+                                    min: min,
+                                    max: max,
+                                    activeColor: Colors.white,
+                                    inactiveColor: Colors.white30,
+                                    onChanged: controller.setZoom,
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.zoom_in,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '${controller.zoom.value.toStringAsFixed(1)}x',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
+                      ),
                     ],
                   ),
                 ),
@@ -137,6 +200,10 @@ class CameraPage extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: AppColors.border,
                                 borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                Icons.photo_library_outlined,
+                                color: AppColors.primary,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -171,19 +238,23 @@ class CameraPage extends StatelessWidget {
                       // flash
                       GestureDetector(
                         onTap: controller.toggleFlash,
-                        child: SizedBox(
-                          width: 48,
-                          child: Obx(
-                            () => Text(
+                        child: Obx(
+                          () => Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: 0.12),
+                            ),
+                            child: Icon(
                               controller.isFlashOn.value
-                                  ? 'Flash\nnyala'
-                                  : 'Flash\nmati',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                              ),
+                                  ? Icons.flash_on
+                                  : Icons.flash_off,
+                              color:
+                                  controller.isFlashOn.value
+                                      ? Colors.amber
+                                      : Colors.white,
+                              size: 26,
                             ),
                           ),
                         ),
