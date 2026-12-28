@@ -1,6 +1,5 @@
 import 'dart:math';
 
-/// Box in normalized coordinates (0..1) relative to the ORIGINAL upright image.
 class BBox {
   final double l, t, r, b;
   const BBox(this.l, this.t, this.r, this.b);
