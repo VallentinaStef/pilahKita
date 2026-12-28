@@ -6,7 +6,6 @@ import '../themes/app_colors.dart';
 import '../../domain/entities/laporan.dart';
 import '../controllers/laporan_controller.dart';
 import '../widgets/status_chip.dart';
-import 'report-making/report_page.dart';
 
 class DetailLaporanPage extends StatefulWidget {
   final String tiket;

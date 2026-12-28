@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
+import 'package:pilahkita/detection/waste_detector.dart';
 import 'presentation/themes/app_theme.dart';
 import 'di/dependency_injection.dart';
 import 'presentation/pages/auth/login_page.dart';
 import 'routes/app_router.dart';
 
-void main() {
+final detector = WasteDetector();
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   DependencyInjection.init();
+  await detector.load();
+  Get.put(detector);
   runApp(const PilahKitaApp());
 }
 

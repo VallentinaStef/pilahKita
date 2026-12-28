@@ -1,13 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:pilahkita/presentation/pages/report-making/camera_page.dart';
-import '../../themes/app_colors.dart';
-import '../../widgets/primary_button.dart';
+import '../../../detection/waste_suggestion.dart';
 import '../../../domain/entities/report_location.dart';
 import '../../../domain/entities/report_status.dart';
 import '../../../domain/entities/report_ticket.dart';
 import '../../../domain/entities/waste_size.dart';
 import '../../../domain/entities/waste_type.dart';
+import '../../themes/app_colors.dart';
+import '../../widgets/primary_button.dart';
 import '../../widgets/waste_size_option.dart';
 import '../../widgets/waste_type_option.dart';
 import 'pick_location_page.dart';
@@ -31,9 +34,7 @@ class _ReportPageState extends State<ReportPage> {
   bool get hasPhoto => selectedPhotoPath != null;
 
   Future<void> openPickLocation() async {
-    final result = await Get.to<ReportLocation>(
-      () => const PickLocationPage(),
-    );
+    final result = await Get.to<ReportLocation>(() => const PickLocationPage());
     if (result != null) {
       setState(() {
         selectedLocation = result;
@@ -44,10 +45,7 @@ class _ReportPageState extends State<ReportPage> {
 
   void validateAndSubmit() {
     final isValid =
-        hasPhoto &&
-        selectedType != null &&
-        selectedSize != null &&
-        hasLocation;
+        hasPhoto && selectedType != null && selectedSize != null && hasLocation;
 
     if (isValid) {
       const ticket = ReportTicket(
@@ -164,9 +162,19 @@ class _ReportPageState extends State<ReportPage> {
                                     child: Stack(
                                       fit: StackFit.expand,
                                       children: [
-                                        Image.asset(
-                                          selectedPhotoPath!,
+                                        Image.file(
+                                          File(selectedPhotoPath!),
                                           fit: BoxFit.cover,
+                                          errorBuilder:
+                                              (
+                                                context,
+                                                error,
+                                                stackTrace,
+                                              ) => const Center(
+                                                child: Icon(
+                                                  Icons.broken_image_outlined,
+                                                ),
+                                              ),
                                         ),
                                         const Align(
                                           alignment: Alignment.bottomLeft,
@@ -333,9 +341,13 @@ class _ReportPageState extends State<ReportPage> {
   }
 
   Future<void> _openCamera() async {
-    final imagePath = await Get.to<String>(() => const CameraPage());
-    if (imagePath != null && mounted) {
-      setState(() => selectedPhotoPath = imagePath);
+    final result = await Get.to<PhotoDetectionResult>(() => CameraPage());
+    if (result != null && mounted) {
+      setState(() {
+        selectedPhotoPath = result.imagePath;
+        selectedType = result.suggestedType ?? selectedType;
+        selectedSize = result.suggestedSize ?? selectedSize;
+      });
     }
   }
 }

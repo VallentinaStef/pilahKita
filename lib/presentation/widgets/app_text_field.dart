@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../themes/app_colors.dart';
 
 class AppTextField extends StatelessWidget {
   final String label;
@@ -20,7 +20,7 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lineColor = hasError ? AppColors.red : AppColors.textDark;
+    final lineColor = hasError ? AppColors.danger : AppColors.textPrimary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

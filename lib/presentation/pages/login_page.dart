@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../theme/app_colors.dart';
+import '../themes/app_colors.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_text_field.dart';
 
@@ -51,7 +51,7 @@ class _LoginPageState extends State<LoginPage> {
             Container(
               width: double.infinity,
               decoration: BoxDecoration(
-                color: AppColors.green,
+                color: AppColors.primary,
                 borderRadius: BorderRadius.vertical(
                   bottom: Radius.elliptical(screenWidth / 2, 40),
                 ),
@@ -94,7 +94,7 @@ class _LoginPageState extends State<LoginPage> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.pink,
+                        color: AppColors.rejectBackground,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Row(
@@ -103,7 +103,7 @@ class _LoginPageState extends State<LoginPage> {
                           Text(
                             '!',
                             style: TextStyle(
-                              color: AppColors.red,
+                              color: AppColors.danger,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -111,7 +111,7 @@ class _LoginPageState extends State<LoginPage> {
                           Expanded(
                             child: Text(
                               'Email atau kata sandi salah. Periksa lagi isiannya.',
-                              style: TextStyle(color: AppColors.red),
+                              style: TextStyle(color: AppColors.danger),
                             ),
                           ),
                         ],

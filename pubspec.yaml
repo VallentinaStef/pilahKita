@@ -41,6 +41,10 @@ dependencies:
   excel: ^4.0.6
   path_provider: ^2.1.5
   share_plus: ^10.1.4
+  camera: ^0.12.2
+  tflite_flutter: ^0.12.1
+  image: ^4.3.0
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
@@ -72,6 +76,8 @@ flutter:
     - lib/assets/confetti.svg
     - lib/assets/map-placeholder.png
     - lib/assets/icons8-trash-400.svg
+    - lib/assets/models/waste.tflite
+    - lib/assets/models/label.txt
 
   # To add assets to your application, add an assets section, like this:
     
