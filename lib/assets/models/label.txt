@@ -1,6 +1,7 @@
-BIODEGRADABLE
-CARDBOARD
-GLASS
-METAL
-PAPER
-PLASTIC
+biodegradable
+cardboard
+glass
+metal
+paper
+plastic
+trash_bag

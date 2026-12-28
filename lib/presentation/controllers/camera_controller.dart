@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../detection/waste_suggestion.dart';
 import '../pages/report-making/photo_preview_page.dart';
 
 class CameraPageController extends GetxController with WidgetsBindingObserver {
@@ -157,11 +158,11 @@ class CameraPageController extends GetxController with WidgetsBindingObserver {
   }
 
   Future<void> openPreview(String path) async {
-    final imagePath = await Get.to<String>(
+    final result = await Get.to<PhotoDetectionResult>(
       () => PhotoPreviewPage(imagePath: path),
     );
-    if (imagePath != null && !isClosed) {
-      Get.back(result: imagePath);
+    if (result != null && !isClosed) {
+      Get.back<PhotoDetectionResult>(result: result);
     }
   }
 

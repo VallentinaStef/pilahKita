@@ -14,8 +14,16 @@ class DetectionPainter extends CustomPainter {
     this.fit = BoxFit.contain,
   });
 
-  Color _color(String name) =>
-      name == 'biodegradable' ? Colors.green.shade600 : Colors.blue.shade600;
+  Color _color(String name) {
+    switch (name.trim().toLowerCase()) {
+      case 'biodegradable':
+        return Colors.green.shade600;
+      case 'trash_bag':
+        return Colors.deepOrange.shade600;
+      default:
+        return Colors.blue.shade600;
+    }
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -27,7 +35,10 @@ class DetectionPainter extends CustomPainter {
     );
 
     for (final d in dets) {
-      final name = labels[d.classId];
+      final name =
+          d.classId >= 0 && d.classId < labels.length
+              ? labels[d.classId]
+              : 'unknown';
       final color = _color(name);
 
       // Koordinat kotak dari model: 0..1, diubah jadi piksel layar
@@ -67,5 +78,8 @@ class DetectionPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant DetectionPainter old) =>
-      old.dets != dets || old.imageSize != imageSize;
+      old.dets != dets ||
+      old.labels != labels ||
+      old.imageSize != imageSize ||
+      old.fit != fit;
 }

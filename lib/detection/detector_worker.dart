@@ -16,8 +16,8 @@ class DetectorConfig {
     this.modelBytes,
     this.numClasses, {
     this.inputSize = 640,
-    this.confThreshold = 0.30,
-    this.iouThreshold = 0.45,
+    this.confThreshold = 0.15,
+    this.iouThreshold = 0.55,
   });
 }
 

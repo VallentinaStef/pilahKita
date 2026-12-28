@@ -1,18 +1,20 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:pilahkita/presentation/pages/report-making/camera_page.dart';
-import '../../themes/app_colors.dart';
-import '../../widgets/primary_button.dart';
+import '../../../detection/waste_suggestion.dart';
 import '../../../domain/entities/report_location.dart';
 import '../../../domain/entities/report_status.dart';
 import '../../../domain/entities/report_ticket.dart';
 import '../../../domain/entities/waste_size.dart';
 import '../../../domain/entities/waste_type.dart';
+import '../../themes/app_colors.dart';
+import '../../widgets/primary_button.dart';
 import '../../widgets/waste_size_option.dart';
 import '../../widgets/waste_type_option.dart';
 import 'pick_location_page.dart';
 import 'report_success_page.dart';
-import 'dart:io';
 
 class ReportPage extends StatefulWidget {
   const ReportPage({super.key});
@@ -339,9 +341,13 @@ class _ReportPageState extends State<ReportPage> {
   }
 
   Future<void> _openCamera() async {
-    final imagePath = await Get.to<String>(() => CameraPage());
-    if (imagePath != null && mounted) {
-      setState(() => selectedPhotoPath = imagePath);
+    final result = await Get.to<PhotoDetectionResult>(() => CameraPage());
+    if (result != null && mounted) {
+      setState(() {
+        selectedPhotoPath = result.imagePath;
+        selectedType = result.suggestedType ?? selectedType;
+        selectedSize = result.suggestedSize ?? selectedSize;
+      });
     }
   }
 }
